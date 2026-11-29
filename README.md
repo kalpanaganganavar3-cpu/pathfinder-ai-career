@@ -1,7 +1,8 @@
 # PathFinder AI — AI-Powered Career Development Platform
 
 ## Working Demo Video
-**[Click here to watch the Screen-Recording Demo](PASTE_YOUR_DRIVE_LINK_HERE](https://drive.google.com/file/d/1JvsdfOWlJAYRGbFdiJsd3Ct0gFvs6RlU/view?usp=sharing))**
+
+**[Click here to watch the Screen-Recording Demo](https://drive.google.com/file/d/1JvsdfOWlJAYRGbFdiJsd3Ct0gFvs6RlU/view?usp=sharing)**
 
 ## Overview
 **PathFinder AI** is an AI-powered career development platform designed to help students make informed career decisions through:
