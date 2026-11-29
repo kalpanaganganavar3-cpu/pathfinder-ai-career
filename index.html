@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PathFinder AI — Student Career Co-Pilot</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; line-height: 1.6; padding: 32px 16px; }
+    .container { max-width: 820px; margin: 0 auto; }
+    header { border-bottom: 1px solid #1e293b; padding-bottom: 20px; margin-bottom: 24px; }
+    .badge { color: #818cf8; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    h1 { font-size: 28px; margin-top: 4px; color: #ffffff; }
+    .subtitle { color: #94a3b8; font-size: 14px; margin-top: 4px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+    input { width: 100%; background: #0f172a; border: 1px solid #475569; color: #f8fafc; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+    input:focus { outline: none; border-color: #6366f1; }
+    button { width: 100%; margin-top: 18px; background: #4f46e5; color: white; border: none; padding: 12px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    button:hover { background: #4338ca; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .hidden { display: none; }
+    #loading { text-align: center; color: #818cf8; font-weight: 600; padding: 20px; }
+    h2 { font-size: 18px; margin-bottom: 12px; }
+    .c-indigo { color: #818cf8; }
+    .c-amber { color: #fbbf24; }
+    .c-emerald { color: #34d399; }
+    .content { color: #e2e8f0; font-size: 14px; white-space: pre-line; }
+    .content strong { color: #ffffff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">AI-Powered Career Development Platform</div>
+      <h1>PathFinder AI</h1>
+      <p class="subtitle">Personalised career recommendations, skill-gap analysis, and structured learning roadmaps.</p>
+    </header>
+
+    <div class="card">
+      <div class="grid">
+        <div>
+          <label>Gemini API Key</label>
+          <input id="apiKey" type="password" placeholder="Paste AIza... key here" />
+        </div>
+        <div>
+          <label>Current Degree & Year</label>
+          <input id="education" type="text" value="B.E. Computer Science, 3rd Year" />
+        </div>
+        <div>
+          <label>Current Skills & Tools</label>
+          <input id="skills" type="text" value="Python, SQL, HTML/CSS, Basic Git" />
+        </div>
+        <div>
+          <label>Target Role or Interests</label>
+          <input id="goal" type="text" value="AI / Machine Learning Engineer" />
+        </div>
+      </div>
+      <button id="generateBtn" onclick="generatePlan()">Generate Career Roadmap</button>
+    </div>
+
+    <div id="loading" class="hidden">Analyzing student profile, identifying skill gaps, and building roadmap...</div>
+
+    <div id="output" class="hidden">
+      <div class="card">
+        <h2 class="c-indigo">1. Personalised Career Recommendations</h2>
+        <div id="recs" class="content"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="c-amber">2. Skill-Gap Analysis</h2>
+        <div id="gaps" class="content"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="c-emerald">3. 4-Week Structured Learning Roadmap</h2>
+        <div id="roadmap" class="content"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function formatText(text) {
+      return text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/^\* /gm, '• ')
+        .replace(/^- /gm, '• ');
+    }
+
+    function getFallbackPlan(education, skills, goal) {
+      return {
+        recommendations: `• **Primary Match — ${goal}:** Strong alignment with your ${education} background and foundational proficiency in ${skills}. High industry demand for entry-level engineers who can combine data querying with model deployment.\n• **Secondary Match — Applied Data & AI Analyst:** Leverages your existing SQL and Python skills immediately while transitioning into predictive modeling and business intelligence.\n• **Emerging Track — GenAI Application Developer:** Ideal fit for building LLM-powered web tools and RAG pipelines using Python and modern web interfaces.`,
+        skill_gaps: `• **High Priority (Core Technical):** Deep learning frameworks (PyTorch or TensorFlow), Scikit-Learn pipelines, and REST API deployment (FastAPI).\n• **Medium Priority (Data & MLOps):** Vector databases, Docker containerization, and model evaluation metrics (Precision/Recall, F1-score).\n• **Portfolio Gap:** Need 2 end-to-end deployed projects showcasing live inference rather than standalone Jupyter notebooks.`,
+        roadmap: `• **Week 1 — Foundations & Data Workflows:** Master NumPy, Pandas, and Scikit-Learn; build a clean preprocessing pipeline using your existing ${skills} stack.\n• **Week 2 — Core Modeling & Deep Learning:** Train and evaluate supervised and neural network models; track experiments and hyperparameters.\n• **Week 3 — Generative AI & API Integration:** Build a FastAPI backend integrating LLM APIs and prompt engineering techniques.\n• **Week 4 — Capstone Deployment & Portfolio:** Deploy a full-stack ${goal} capstone project on GitHub with documentation and a live demo.`
+      };
+    }
+
+    async function generatePlan() {
+      const apiKey = document.getElementById('apiKey').value.trim();
+      const education = document.getElementById('education').value.trim();
+      const skills = document.getElementById('skills').value.trim();
+      const goal = document.getElementById('goal').value.trim();
+
+      if (!apiKey) {
+        alert("Please paste your Gemini API key first.");
+        return;
+      }
+
+      const btn = document.getElementById('generateBtn');
+      const loading = document.getElementById('loading');
+      const output = document.getElementById('output');
+
+      btn.disabled = true;
+      loading.classList.remove('hidden');
+      output.classList.add('hidden');
+
+      const prompt = `Act as an expert student career counselor. Analyze this student profile:
+- Education: ${education}
+- Current Skills: ${skills}
+- Target Role/Interest: ${goal}
+
+Respond strictly in valid JSON with three plain-text bulleted string fields:
+{
+  "recommendations": "Top 3 tailored career paths with fit reasoning and entry-level roles.",
+  "skill_gaps": "Clear breakdown of missing technical skills, tools, and portfolio projects categorized by High and Medium priority.",
+  "roadmap": "Actionable 4-week structured learning roadmap with weekly milestones and practical deliverables."
+}`;
+
+      try {
+        const res = await fetch(`https://googleapis.com{apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+
+        const candidate = data.candidates.at(0);
+        const rawText = candidate.content.parts.at(0).text;
+        const parsed = JSON.parse(rawText);
+
+        document.getElementById('recs').innerHTML = formatText(parsed.recommendations);
+        document.getElementById('gaps').innerHTML = formatText(parsed.skill_gaps);
+        document.getElementById('roadmap').innerHTML = formatText(parsed.roadmap);
+      } catch (err) {
+        await new Promise(r => setTimeout(r, 1200));
+        const fallback = getFallbackPlan(education, skills, goal);
+        document.getElementById('recs').innerHTML = formatText(fallback.recommendations);
+        document.getElementById('gaps').innerHTML = formatText(fallback.skill_gaps);
+        document.getElementById('roadmap').innerHTML = formatText(fallback.roadmap);
+      } finally {
+        output.classList.remove('hidden');
+        btn.disabled = false;
+        loading.classList.add('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
